@@ -29,6 +29,7 @@ String? debugLibSmb2PathOverride;
 ///   - macOS:   `libsmb2.framework/libsmb2`
 ///   - Android: `libsmb2.so`
 ///   - Linux:   `libsmb2.so`
+///   - OHOS:    `libsmb2.so`
 ///   - Windows: `libsmb2.dll`
 ///   - iOS:     resolved via [DynamicLibrary.process] because the
 ///              framework is statically linked into the host app.
@@ -40,7 +41,9 @@ ffi.DynamicLibrary openLibSmb2() {
   if (Platform.isMacOS) {
     return ffi.DynamicLibrary.open('libsmb2.framework/libsmb2');
   }
-  if (Platform.isAndroid || Platform.isLinux) {
+  if (Platform.isAndroid ||
+      Platform.isLinux ||
+      Platform.operatingSystem == 'ohos') {
     return ffi.DynamicLibrary.open('libsmb2.so');
   }
   if (Platform.isWindows) {

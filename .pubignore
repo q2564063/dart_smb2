@@ -26,6 +26,13 @@ pubspec.lock
 /macos/dart_smb2/Frameworks/
 /linux/libs/
 /windows/libs/
+/ohos/build/
+/ohos/har/
+/ohos/node_modules/
+/ohos/oh_modules/
+/ohos/.cxx/
+/ohos/.test/
+/ohos/oh-package-lock.json5
 
 # Docs
 /docs/

@@ -1,0 +1,95 @@
+diff --git a/include/smb2/libsmb2-dcerpc-srvsvc.h b/include/smb2/libsmb2-dcerpc-srvsvc.h
+index 8ddcb4d..4cc095f 100644
+--- a/include/smb2/libsmb2-dcerpc-srvsvc.h
++++ b/include/smb2/libsmb2-dcerpc-srvsvc.h
+@@ -157,6 +157,15 @@ struct srvsvc_rep {
+ int smb2_share_enum_async(struct smb2_context *smb2, enum SHARE_INFO_enum level,
+                           smb2_command_cb cb, void *cb_data);
+ 
++/*
++ * Synchronous share_enum().
++ *
++ * Returns a reply allocated by libsmb2 on success, or NULL on error.
++ * The reply must be released with smb2_free_data().
++ */
++struct srvsvc_NetrShareEnum_rep *
++smb2_share_enum_sync(struct smb2_context *smb2, enum SHARE_INFO_enum level);
++
+ int srvsvc_NetrShareEnum_rep_coder(struct dcerpc_context *dce,
+                                    struct dcerpc_pdu *pdu,
+                                    struct smb2_iovec *iov, int *offset,
+diff --git a/lib/libsmb2.syms b/lib/libsmb2.syms
+index 01e43b9..3abf96e 100644
+--- a/lib/libsmb2.syms
++++ b/lib/libsmb2.syms
+@@ -69,6 +69,7 @@ smb2_init_context
+ smb2_mkdir
+ smb2_mkdir_async
+ smb2_share_enum_async
++smb2_share_enum_sync
+ smb2_open
+ smb2_open_async
+ smb2_opendir
+diff --git a/lib/sync.c b/lib/sync.c
+index 1367758..b2e7776 100644
+--- a/lib/sync.c
++++ b/lib/sync.c
+@@ -57,6 +57,7 @@
+ 
+ #include "smb2.h"
+ #include "libsmb2.h"
++#include "libsmb2-dcerpc-srvsvc.h"
+ #include "libsmb2-raw.h"
+ #include "libsmb2-private.h"
+ 
+@@ -882,3 +883,50 @@ int smb2_echo(struct smb2_context *smb2)
+ 	return rc;
+ }
+ 
++static void share_enum_sync_cb(struct smb2_context *smb2, int status,
++                               void *command_data, void *private_data)
++{
++        struct sync_cb_data *cb_data = private_data;
++
++        if (cb_data->status == SMB2_STATUS_CANCELLED) {
++                free(cb_data);
++                return;
++        }
++
++        cb_data->is_finished = 1;
++        cb_data->status = status;
++        cb_data->ptr = command_data;
++}
++
++struct srvsvc_NetrShareEnum_rep *
++smb2_share_enum_sync(struct smb2_context *smb2, enum SHARE_INFO_enum level)
++{
++        struct sync_cb_data *cb_data;
++        struct srvsvc_NetrShareEnum_rep *reply = NULL;
++        int rc;
++
++        cb_data = calloc(1, sizeof(struct sync_cb_data));
++        if (cb_data == NULL) {
++                smb2_set_error(smb2, "Failed to allocate sync_cb_data");
++                return NULL;
++        }
++
++        rc = smb2_share_enum_async(smb2, level, share_enum_sync_cb, cb_data);
++        if (rc < 0) {
++                goto out;
++        }
++
++        rc = wait_for_reply(smb2, cb_data);
++        if (rc < 0) {
++                cb_data->status = SMB2_STATUS_CANCELLED;
++                return NULL;
++        }
++
++        if (cb_data->status == 0) {
++                reply = cb_data->ptr;
++        }
++
++out:
++        free(cb_data);
++        return reply;
++}

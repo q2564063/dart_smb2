@@ -107,6 +107,13 @@ enum Smb2FileType {
 /// [Smb2Client.listDirectory].
 @immutable
 class Smb2Stat {
+  /// Server-provided 64-bit file identifier, or zero when unavailable.
+  ///
+  /// For directory listings libsmb2 populates this from the SMB
+  /// `FILE_ID_BOTH_DIRECTORY_INFO.FileId` field. For stat calls it comes from
+  /// `FILE_INTERNAL_INFORMATION.IndexNumber`.
+  final int fileId;
+
   /// Whether this is a file, directory, or link.
   final Smb2FileType type;
 
@@ -121,6 +128,7 @@ class Smb2Stat {
 
   /// Build a [Smb2Stat]. All fields are required; timestamps are in UTC.
   const Smb2Stat({
+    this.fileId = 0,
     required this.type,
     required this.size,
     required this.modified,
@@ -136,17 +144,18 @@ class Smb2Stat {
   @override
   bool operator ==(Object other) =>
       other is Smb2Stat &&
+      other.fileId == fileId &&
       other.type == type &&
       other.size == size &&
       other.modified == modified &&
       other.created == created;
 
   @override
-  int get hashCode => Object.hash(type, size, modified, created);
+  int get hashCode => Object.hash(fileId, type, size, modified, created);
 
   @override
   String toString() =>
-      'Smb2Stat(type: $type, size: $size, modified: $modified)';
+      'Smb2Stat(fileId: $fileId, type: $type, size: $size, modified: $modified)';
 }
 
 /// A directory entry returned by [Smb2Client.listDirectory].
@@ -172,6 +181,9 @@ class Smb2DirEntry {
 
   /// File size in bytes.
   int get size => stat.size;
+
+  /// Server-provided 64-bit file identifier.
+  int get fileId => stat.fileId;
 
   @override
   bool operator ==(Object other) =>

@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "dart_smb2",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ]
+  }
+}

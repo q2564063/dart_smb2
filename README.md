@@ -39,6 +39,7 @@ dependencies:
 | **macOS** | 12.0 | arm64, x86_64 | ✅ | – |
 | **Windows**| 10 | arm64, x86_64 | ✅ | – |
 | **Linux** | Ubuntu 24.04 | aarch64, x86_64 | ✅ | – |
+| **OHOS** | API 13 | arm64-v8a | ✅ | – |
 
 ---
 
@@ -160,7 +161,7 @@ The following images demonstrate the example app included in the `example/` dire
 <td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/package.png" width="32"></td>
 <td valign="middle" width="45%"><b>Pure Dart FFI</b><br>synchronous bindings to libsmb2 via <code>dart:ffi</code>, with native binaries bundled for every supported platform.</td>
 <td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/globe.png" width="32"></td>
-<td valign="middle" width="45%"><b>Cross-platform</b><br>runs on macOS, Windows, Linux, iOS and Android — same API on every host.</td>
+<td valign="middle" width="45%"><b>Cross-platform</b><br>runs on macOS, Windows, Linux, iOS, Android and OHOS — same API on every host.</td>
 </tr>
 <tr>
 <td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/file-code.png" width="32"></td>
@@ -387,10 +388,11 @@ Each entry is an `Smb2DirEntry`:
 | Property | Type | Description |
 | :--- | :--- | :--- |
 | `name` | `String` | Entry name (not full path) |
-| `stat` | `Smb2Stat` | Full metadata (type, size, modified, created) |
+| `stat` | `Smb2Stat` | Full metadata (file ID, type, size, modified, created) |
 | `isDirectory` | `bool` | Shorthand for `stat.type == directory` |
 | `isFile` | `bool` | Shorthand for `stat.type == file` |
 | `size` | `int` | Shorthand for `stat.size` |
+| `fileId` | `int` | Server-provided 64-bit file identifier, or `0` when unavailable |
 
 ---
 
@@ -404,6 +406,7 @@ Returns file metadata in a single, efficient network round-trip.
 final info = await pool.stat('Documents/report.pdf');
 
 print('Type: ${info.type}');          // Smb2FileType.file
+print('File ID: ${info.fileId}');     // server-provided 64-bit identifier
 print('Size: ${info.size}');          // bytes
 print('Modified: ${info.modified}');  // DateTime
 print('Created: ${info.created}');    // DateTime
@@ -944,6 +947,7 @@ on Smb2Exception catch (e) {
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
+| `fileId` | `int` | Server-provided 64-bit file identifier, or `0` when unavailable |
 | `type` | `Smb2FileType` | `file`, `directory`, or `link` |
 | `size` | `int` | Size in bytes |
 | `modified` | `DateTime` | Last modification time |
@@ -960,6 +964,7 @@ on Smb2Exception catch (e) {
 | `isDirectory` | `bool` | Shorthand |
 | `isFile` | `bool` | Shorthand |
 | `size` | `int` | Shorthand for `stat.size` |
+| `fileId` | `int` | Shorthand for `stat.fileId` |
 
 ### Smb2StatVfs
 

@@ -61,12 +61,14 @@ void main() {
 
   group('Smb2Stat', () {
     final dir = Smb2Stat(
+      fileId: 11,
       type: Smb2FileType.directory,
       size: 0,
       modified: DateTime.utc(2024),
       created: DateTime.utc(2024),
     );
     final file = Smb2Stat(
+      fileId: 12,
       type: Smb2FileType.file,
       size: 42,
       modified: DateTime.utc(2024),
@@ -89,6 +91,7 @@ void main() {
     final entry = Smb2DirEntry(
       name: 'song.flac',
       stat: Smb2Stat(
+        fileId: 42,
         type: Smb2FileType.file,
         size: 1234,
         modified: DateTime.utc(2024),
@@ -100,6 +103,7 @@ void main() {
       expect(entry.isFile, isTrue);
       expect(entry.isDirectory, isFalse);
       expect(entry.size, 1234);
+      expect(entry.fileId, 42);
     });
 
     test('toString includes the name', () {
@@ -136,7 +140,8 @@ void main() {
   });
 
   group('value equality', () {
-    Smb2Stat stat({int size = 1}) => Smb2Stat(
+    Smb2Stat stat({int fileId = 1, int size = 1}) => Smb2Stat(
+          fileId: fileId,
           type: Smb2FileType.file,
           size: size,
           modified: DateTime.utc(2024),
@@ -155,6 +160,7 @@ void main() {
     test('Smb2Stat equals by value', () {
       expect(stat(size: 5), equals(stat(size: 5)));
       expect(stat(size: 5), isNot(equals(stat(size: 6))));
+      expect(stat(fileId: 5), isNot(equals(stat(fileId: 6))));
       expect(stat(size: 5).hashCode, stat(size: 5).hashCode);
     });
 

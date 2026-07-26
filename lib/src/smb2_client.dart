@@ -778,6 +778,12 @@ class Smb2Client implements Finalizable {
   ///
   /// Throws [Smb2Exception] on failure.
   void setFileTimes(String path, {DateTime? modified, DateTime? accessed}) {
+    if (Platform.operatingSystem == 'ohos') {
+      throw UnsupportedError(
+        'setFileTimes is unavailable on OHOS because upstream libsmb2 6.1 '
+        'does not export smb2_utimes',
+      );
+    }
     _ensureConnected();
     final mtimeUs = modified?.microsecondsSinceEpoch ?? 0;
     final atimeUs = accessed?.microsecondsSinceEpoch ?? 0;
@@ -788,7 +794,9 @@ class Smb2Client implements Finalizable {
         Smb2ErrorType.invalidParam,
       );
     }
-    if (mtimeUs < 0 || atimeUs < 0 || (modified != null && mtimeUs == 0) ||
+    if (mtimeUs < 0 ||
+        atimeUs < 0 ||
+        (modified != null && mtimeUs == 0) ||
         (accessed != null && atimeUs == 0)) {
       throw const Smb2Exception(
         'setFileTimes timestamps must be after the Unix epoch',
@@ -924,7 +932,11 @@ class _OpenFlags {
   );
 
   static _OpenFlags _resolve() {
-    if (Platform.isLinux || Platform.isAndroid) return _linuxLike;
+    if (Platform.isLinux ||
+        Platform.isAndroid ||
+        Platform.operatingSystem == 'ohos') {
+      return _linuxLike;
+    }
     if (Platform.isMacOS || Platform.isIOS) return _darwin;
     if (Platform.isWindows) return _windows;
     throw UnsupportedError(
@@ -981,6 +993,7 @@ DateTime _toUtc(int seconds) =>
     DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
 
 Smb2Stat _statFromNative(smb2_stat_64 st) => Smb2Stat(
+      fileId: st.smb2_ino,
       type: _parseType(st.smb2_type),
       size: st.smb2_size,
       modified: _toUtc(st.smb2_mtime),

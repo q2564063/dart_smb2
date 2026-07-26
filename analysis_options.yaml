@@ -7,6 +7,9 @@
 include: package:lints/recommended.yaml
 
 analyzer:
+  errors:
+    # OHOS Flutter recognizes this platform extension; upstream Dart does not.
+    unknown_platform: ignore
   language:
     strict-casts: true
     strict-raw-types: true

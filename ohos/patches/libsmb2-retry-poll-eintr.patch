@@ -1,0 +1,22 @@
+diff --git a/lib/sync.c b/lib/sync.c
+index 12938d5..975feca 100644
+--- a/lib/sync.c
++++ b/lib/sync.c
+@@ -67,11 +67,16 @@ static int wait_for_reply(struct smb2_context *smb2,
+ 
+         while (!cb_data->is_finished) {
+ 		struct pollfd pfd;
++		int poll_result;
+ 		memset(&pfd, 0, sizeof(struct pollfd));
+ 		pfd.fd = smb2_get_fd(smb2);
+ 		pfd.events = smb2_which_events(smb2);
+ 
+-		if (poll(&pfd, 1, 1000) < 0) {
++		do {
++			poll_result = poll(&pfd, 1, 1000);
++		} while (poll_result < 0 && errno == EINTR);
++
++		if (poll_result < 0) {
+ 			smb2_set_error(smb2, "Poll failed");
+ 			return -1;
+ 		}

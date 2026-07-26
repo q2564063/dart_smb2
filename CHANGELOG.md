@@ -1,3 +1,19 @@
+## [0.1.1+ohos.1] - 26-07-2026
+
+### Added
+- OpenHarmony / HarmonyOS arm64-v8a support using a bundled libsmb2 6.1 shared library.
+- Reproducible DevEco NDK build script and HAR plugin scaffold for OHOS.
+- Exposed the server-provided 64-bit SMB file identifier through
+  `Smb2Stat.fileId` and `Smb2DirEntry.fileId`.
+
+### Fixed
+- File reads and writes now use OHOS's Linux-compatible `open(2)` flags instead
+  of rejecting OHOS as an unsupported platform.
+
+### Known limitations
+- `setFileTimes` is unavailable on OHOS because that API is a dart_smb2-specific
+  native patch which is not present in upstream libsmb2 6.1.
+
 ## [0.1.1] - 19-07-2026
 
 ### Added
